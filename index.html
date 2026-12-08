@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>电子圣诞树</title>
+<style>
+*{box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;margin:0;background:#050505;color:#f4e3ec;font:15px/1.5 system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto}
+main{min-height:0;display:grid;place-items:center}
+video{display:block;width:100%;max-height:calc(100dvh - 105px);aspect-ratio:16/9;object-fit:contain;background:#000}
+footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
+button{border:1px solid #5f4455;border-radius:7px;background:#20161e;color:#fff4fa;padding:7px 10px;font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #efabcf;outline-offset:2px}
+#status{margin:0;text-align:center;color:#f4b7d6}
+[hidden]{display:none}
+.stage{position:relative;width:min(100%,calc((100dvh - 80px)*16/9));aspect-ratio:16/9;background:#000}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.stage canvas{z-index:1;pointer-events:none}
+button{border-radius:999px;background:#151115;border-color:#4a3943;padding:7px 20px}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage"><canvas id="dust" aria-hidden="true"></canvas><video id="film" muted autoplay playsinline preload="auto" aria-label="粉色粒子圣诞树动画">
+    <source src="christmas-tree.mp4" type="video/mp4">
+  </video></div>
+  <p id="status" role="status" hidden></p>
+</main>
+<footer aria-label="播放控制">
+  <button id="play" type="button">播放</button>
+  <button id="replay" type="button">重播</button>
+</footer>
+<script>
+'use strict';
+const video = document.querySelector('#film');
+
+const dust = document.querySelector('#dust');
+const brush = dust.getContext('2d');
+let seed = 1729;
+function random() {
+  seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+const motes = Array.from({length:3200}, () => ({
+  h: 1 - Math.sqrt(random()), angle: random()*Math.PI*2,
+  depth: Math.sqrt(random()), phase: random()*Math.PI*2,
+  size: .55 + random()*1.3, bright: random()
+}));
+function paint() {
+  const t = video.currentTime;
+  brush.clearRect(0,0,1920,1080);
+  if (t < 3.5) return;
+  const growth = Math.min(1,(t-3.5)/2.7);
+  for (const m of motes) {
+    if (m.h > growth) continue;
+    const theta = m.angle + t*.14;
+    const r = 328*(1-m.h)*m.depth*(.88+.12*Math.cos(m.h*58));
+    const x = 960 + r*Math.cos(theta);
+    const y = 1036 - 851*m.h + .16*r*Math.sin(theta);
+    const pulse = .5+.5*Math.sin(m.phase+t*2.1);
+    brush.globalAlpha = Math.min(1,(growth-m.h)*8)*(.18+.56*pulse*pulse);
+    brush.fillStyle = m.bright>.82 ? '#fff4e5' : '#ffd4ec';
+    brush.fillRect(x,y,m.size,m.size);
+    if (m.bright>.981 && pulse>.8) {
+      const arm=2+4*(pulse-.8)*5;
+      brush.fillRect(x-arm,y,arm*2,1);
+      brush.fillRect(x,y-arm,1,arm*2);
+    }
+  }
+  brush.globalAlpha=1;
+}
+function fitDust() {
+  const rect=dust.getBoundingClientRect(), ratio=Math.min(devicePixelRatio||1,2);
+  dust.width=Math.max(1,Math.round(rect.width*ratio));
+  dust.height=Math.max(1,Math.round(rect.height*ratio));
+  brush.setTransform(dust.width/1920,0,0,dust.height/1080,0,0);
+  paint();
+}
+let animationId;
+function animate() {
+  paint();
+  if (!video.paused && !video.ended) animationId=requestAnimationFrame(animate);
+}
+video.addEventListener('playing',()=>{cancelAnimationFrame(animationId);animate()});
+video.addEventListener('seeked',paint);
+new ResizeObserver(fitDust).observe(dust);
+fitDust();
+
+const play = document.querySelector('#play');
+const status = document.querySelector('#status');
+function syncControls() {
+  play.textContent = video.paused || video.ended ? '播放' : '暂停';
+}
+function start() {
+  video.play().catch(() => {
+    status.textContent = '无法开始播放，请重试。';
+    status.hidden = false;
+  });
+}
+play.addEventListener('click', () => {
+  if (!video.paused && !video.ended) {
+    video.pause();
+    return;
+  }
+  if (video.ended) video.currentTime = 0;
+  start();
+});
+document.querySelector('#replay').addEventListener('click', () => {
+  video.currentTime = 0;
+  start();
+});
+for (const event of ['play', 'pause', 'ended']) {
+  video.addEventListener(event, syncControls);
+}
+video.addEventListener('playing', () => { status.hidden = true; });
+video.querySelector('source').addEventListener('error', () => {
+  status.textContent = '视频无法加载，请重新打开页面。';
+  status.hidden = false;
+});
+syncControls();
+</script>
+</body>
+</html>
