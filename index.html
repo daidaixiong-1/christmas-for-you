@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#080509">
 <title>Christmas for You · 圣诞树</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 76%,#1b0a18 0%,#0d0610 42%,#050407 76%);color:#ffedf7;overflow:hidden;font-family:system-ui,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;background-color:#050407;color-scheme:dark}
+#scene{background-color:#050407}
+body{margin:0;color:#ffedf7;overflow:hidden;font-family:system-ui,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%}
 #code{position:fixed;left:clamp(16px,4vw,68px);top:clamp(18px,7vh,74px);font:12px/1.85 monospace;color:#a88aa0;margin:0;white-space:pre-wrap}#code span{color:#f0a7cf}
 #card{position:fixed;left:68%;top:35%;opacity:0;transform:translateY(12px);transition:opacity 1.5s,transform 1.5s;text-shadow:0 0 18px #fc8ec182}
 #card.open{opacity:1;transform:none}
@@ -38,7 +41,7 @@ p{font-size:clamp(14px,1.15vw,19px);line-height:1.9;margin:0;letter-spacing:.06e
 <script>
 'use strict';
 const canvas = document.querySelector('#scene');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', {alpha:false});
 const card = document.querySelector('#card');
 const lines = document.querySelector('#lines');
 const play = document.querySelector('#play');
@@ -351,7 +354,10 @@ function drawTree(t) {
 }
 function render(now) {
   const t = reducedMotion.matches ? finish : (now - started) / 1000;
-  ctx.clearRect(0, 0, width, height);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#050407';
+  ctx.fillRect(0, 0, width, height);
   for (const star of stars) {
     const y = (star.y * height + (reducedMotion.matches ? 0 : t * 3)) % height;
     ctx.globalAlpha = .15 + .12 * Math.sin(star.phase + t);
