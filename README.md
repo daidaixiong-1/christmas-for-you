@@ -4,6 +4,8 @@
 
 粉色流星划过深色夜空后，16,200 颗粒子逐渐汇聚成树，螺旋灯带沿树身点亮，树顶爱心伴随星芒出现，最后送上一句「TO：特别的你」。
 
+**在线预览**：<https://daidaixiong-1.github.io/christmas-for-you/>（手机可看，电脑横屏效果最完整）
+
 ## ✨ 效果亮点
 
 - 粉色流星拖尾与落地光圈
@@ -34,7 +36,7 @@ git clone https://github.com/daidaixiong-1/christmas-for-you.git
 
 ### 发布到线上
 
-把 `index.html` 上传到任意静态托管（GitHub Pages、Cloudflare Pages、Vercel 等）即可，无需构建步骤。
+仓库已启用 GitHub Pages，当前版本即上方「在线预览」地址。想发布自己的副本时，把 `index.html` 上传到任意静态托管（GitHub Pages、Cloudflare Pages、Vercel 等）即可，无需构建步骤。
 
 ## ✍️ 改成专属姓名
 
